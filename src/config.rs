@@ -3,6 +3,7 @@ use std::sync::{Arc, OnceLock};
 use anyhow::Result;
 use kovi::{
     RuntimeBot,
+    event::id::ID,
     log::{info, warn},
     tokio::fs,
 };
@@ -18,7 +19,7 @@ struct ConfigFile {
 
 pub(crate) struct Config {
     pub(crate) repeat_after: u32,
-    pub(crate) allow_groups: Option<Vec<i64>>,
+    pub(crate) allow_groups: Option<Vec<ID>>,
 }
 
 pub(crate) async fn init(bot: &Arc<RuntimeBot>) -> Result<&Config> {
@@ -37,6 +38,8 @@ pub(crate) async fn init(bot: &Arc<RuntimeBot>) -> Result<&Config> {
     let config: ConfigFile = toml::from_str(&config_txt)?;
     Ok(CONFIG.get_or_init(|| Config {
         repeat_after: config.repeat_after.unwrap_or(2),
-        allow_groups: config.allow_groups,
+        allow_groups: config
+            .allow_groups
+            .map(|v| v.into_iter().map(|i| ID::new(i)).collect()),
     }))
 }

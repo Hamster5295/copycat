@@ -2,8 +2,9 @@ mod config;
 
 use kovi::{
     PluginBuilder as plugin, RuntimeBot, bot::runtimebot::kovi_api::SetAccessControlList,
-    event::GroupMsgEvent, log::info, tokio::sync::Mutex,
+    log::info, tokio::sync::Mutex,
 };
+use kovi_onebot::*;
 use std::{collections::HashMap, sync::Arc};
 
 use crate::config::CONFIG;
@@ -35,7 +36,7 @@ async fn init() {
         bot.set_plugin_access_control(PLUGIN_NAME, false).unwrap();
     }
 
-    plugin::on_group_msg({
+    plugin::on({
         let bot = bot.clone();
         let state = state.clone();
         move |e| on_group_msg(e, bot.clone(), state.clone())
@@ -54,7 +55,7 @@ async fn on_group_msg(
     let msgs = event.message.get("text");
     if msgs.len() > 1
         || msgs.is_empty()
-        || !event.message.clone().into_iter().all(|m| m.type_ == "text")
+        || !event.message.clone().into_iter().all(|m| m.kind == "text")
     {
         info!("[copycat] Not a plain text message, ignored.");
         return;
