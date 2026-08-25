@@ -1,6 +1,7 @@
 mod config;
 mod consts;
 
+use anyhow::Context;
 use kovi::{
     PluginBuilder as plugin, RuntimeBot, bot::runtimebot::kovi_api::SetAccessControlList,
     log::info, tokio::sync::Mutex,
@@ -19,7 +20,10 @@ struct State {
 #[kovi::plugin]
 async fn init() {
     let bot = plugin::get_runtime_bot();
-    let config = config::init(&bot).await.unwrap();
+    let config = config::init(&bot)
+        .await
+        .with_context(|| format!("[{PLUGIN_HEAD}] Error when parsing config"))
+        .unwrap();
 
     let state: Arc<Mutex<HashMap<i64, State>>> = Arc::new(Mutex::new(HashMap::new()));
 
