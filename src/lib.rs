@@ -1,4 +1,5 @@
 mod config;
+mod consts;
 
 use kovi::{
     PluginBuilder as plugin, RuntimeBot, bot::runtimebot::kovi_api::SetAccessControlList,
@@ -7,9 +8,7 @@ use kovi::{
 use kovi_onebot::*;
 use std::{collections::HashMap, sync::Arc};
 
-use crate::config::CONFIG;
-
-const PLUGIN_NAME: &str = "kovi-plugin-copycat";
+use crate::{config::CONFIG, consts::*};
 
 struct State {
     text: String,
@@ -42,7 +41,7 @@ async fn init() {
         move |e| on_group_msg(e, bot.clone(), state.clone())
     });
 
-    info!("[copycat] Ready to reveal the essence of human beings.")
+    info!("[{PLUGIN_HEAD}] Ready to reveal the essence of human beings.")
 }
 
 async fn on_group_msg(
@@ -57,7 +56,7 @@ async fn on_group_msg(
         || msgs.is_empty()
         || !event.message.clone().into_iter().all(|m| m.kind == "text")
     {
-        info!("[copycat] Not a plain text message, ignored.");
+        info!("[{PLUGIN_HEAD}] Not a plain text message, ignored.");
         return;
     }
 
@@ -84,7 +83,7 @@ async fn on_group_msg(
             if s.sender != event.sender.user_id {
                 s.count += 1;
                 info!(
-                    "[copycat] Received repeated message, current count: {} / {}",
+                    "[{PLUGIN_HEAD}] Received repeated message, current count: {} / {}",
                     s.count, config.repeat_after
                 );
             }
@@ -99,7 +98,7 @@ async fn on_group_msg(
             s.count += 1;
 
             info!(
-                "[copycat] Meow! Current count: {} / {}",
+                "[{PLUGIN_HEAD}] Meow! Current count: {} / {}",
                 s.count, config.repeat_after
             );
         }

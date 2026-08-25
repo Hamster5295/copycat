@@ -8,6 +8,7 @@ use kovi::{
     tokio::fs,
 };
 use serde::Deserialize;
+use crate::*;
 
 pub(crate) static CONFIG: OnceLock<Config> = OnceLock::new();
 
@@ -23,13 +24,13 @@ pub(crate) struct Config {
 }
 
 pub(crate) async fn init(bot: &Arc<RuntimeBot>) -> Result<&Config> {
-    let config_path = bot.get_data_path().join("config.toml");
+    let config_path = bot.get_data_path().join(CONFIG_PATH);
 
     let config_txt = match fs::read_to_string(&config_path).await {
         Ok(txt) => txt,
         Err(e) => {
-            warn!("[copycat] Failed to read config file: {e}");
-            info!("[copycat] Using default config");
+            warn!("[{PLUGIN_HEAD}] Failed to read config file: {e}");
+            info!("[{PLUGIN_HEAD}] Using default config");
             String::new()
         }
     };
