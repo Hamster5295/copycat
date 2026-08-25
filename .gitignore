@@ -1,11 +1,6 @@
 Makefile
-<<<<<<< Updated upstream
-target/
-config/
-=======
 
 target
 debug
 
 Cargo.lock
->>>>>>> Stashed changes

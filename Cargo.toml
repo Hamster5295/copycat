@@ -18,7 +18,7 @@ path = "src/lib.rs"
 
 [dependencies]
 anyhow = ">=1.0.98"
-kovi = ">=0.12.3"
+kovi = ">=0.13.5"
 kovi-onebot = "0.13.2"
 serde = { version = ">=1.0.219", features = ["derive"] }
 toml = ">=0.8.23"
