@@ -1,5 +1,6 @@
 use std::sync::{Arc, OnceLock};
 
+use crate::*;
 use anyhow::Result;
 use kovi::{
     RuntimeBot,
@@ -8,14 +9,13 @@ use kovi::{
     tokio::fs,
 };
 use serde::Deserialize;
-use crate::*;
 
 pub(crate) static CONFIG: OnceLock<Config> = OnceLock::new();
 
 #[derive(Deserialize)]
 struct ConfigFile {
     repeat_after: Option<u32>,
-    allow_groups: Option<Vec<i64>>,
+    allow_groups: Option<Vec<ID>>,
 }
 
 pub(crate) struct Config {
@@ -39,8 +39,6 @@ pub(crate) async fn init(bot: &Arc<RuntimeBot>) -> Result<&Config> {
     let config: ConfigFile = toml::from_str(&config_txt)?;
     Ok(CONFIG.get_or_init(|| Config {
         repeat_after: config.repeat_after.unwrap_or(2),
-        allow_groups: config
-            .allow_groups
-            .map(|v| v.into_iter().map(|i| ID::new(i)).collect()),
+        allow_groups: config.allow_groups,
     }))
 }
